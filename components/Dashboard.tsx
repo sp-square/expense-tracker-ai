@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useExpenses } from '@/lib/ExpenseContext';
 import { calculateExpenseSummary, formatCurrency } from '@/utils/expenseCalculations';
 import { ExpenseCategory } from '@/types/expense';
 import { format, startOfMonth, eachDayOfInterval, subDays, parseISO } from 'date-fns';
+import ExportModal from './ExportModal';
 import {
   BarChart,
   Bar,
@@ -33,6 +34,7 @@ const CATEGORY_COLORS: Record<ExpenseCategory, string> = {
 export default function Dashboard() {
   const { expenses, isLoading } = useExpenses();
   const summary = useMemo(() => calculateExpenseSummary(expenses), [expenses]);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
   // Prepare data for category breakdown chart
   const categoryData = useMemo(() => {
@@ -83,6 +85,24 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
+      {/* Export Button */}
+      <div className="flex justify-end">
+        <button
+          onClick={() => setIsExportModalOpen(true)}
+          className="px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-lg font-semibold hover:from-primary-700 hover:to-primary-800 transition-all shadow-md hover:shadow-lg flex items-center gap-2"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
+          </svg>
+          Advanced Export
+        </button>
+      </div>
+
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Total Spending */}
@@ -274,6 +294,12 @@ export default function Dashboard() {
           </p>
         </div>
       )}
+
+      {/* Export Modal */}
+      <ExportModal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+      />
     </div>
   );
 }
