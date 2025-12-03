@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useExpenses } from '@/lib/ExpenseContext';
 import { calculateExpenseSummary, formatCurrency } from '@/utils/expenseCalculations';
 import { ExpenseCategory } from '@/types/expense';
 import { format, startOfMonth, eachDayOfInterval, subDays, parseISO } from 'date-fns';
+import ExportHub from './ExportHub';
 import {
   BarChart,
   Bar,
@@ -33,6 +34,7 @@ const CATEGORY_COLORS: Record<ExpenseCategory, string> = {
 export default function Dashboard() {
   const { expenses, isLoading } = useExpenses();
   const summary = useMemo(() => calculateExpenseSummary(expenses), [expenses]);
+  const [isExportHubOpen, setIsExportHubOpen] = useState(false);
 
   // Prepare data for category breakdown chart
   const categoryData = useMemo(() => {
@@ -83,6 +85,20 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
+      {/* Cloud Export Button */}
+      <div className="flex justify-end">
+        <button
+          onClick={() => setIsExportHubOpen(true)}
+          className="px-6 py-3 bg-gradient-to-r from-blue-600 via-cyan-600 to-teal-600 text-white rounded-xl font-bold hover:from-blue-700 hover:via-cyan-700 hover:to-teal-700 transition-all shadow-lg hover:shadow-xl flex items-center gap-3 group"
+        >
+          <span className="text-2xl group-hover:scale-110 transition-transform">☁️</span>
+          <span>Cloud Export Hub</span>
+          <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Total Spending */}
@@ -274,6 +290,12 @@ export default function Dashboard() {
           </p>
         </div>
       )}
+
+      {/* Export Hub Modal */}
+      <ExportHub
+        isOpen={isExportHubOpen}
+        onClose={() => setIsExportHubOpen(false)}
+      />
     </div>
   );
 }
