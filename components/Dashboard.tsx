@@ -5,6 +5,7 @@ import { useExpenses } from '@/lib/ExpenseContext';
 import { calculateExpenseSummary, formatCurrency } from '@/utils/expenseCalculations';
 import { ExpenseCategory } from '@/types/expense';
 import { format, startOfMonth, eachDayOfInterval, subDays, parseISO } from 'date-fns';
+import { exportExpensesToCSV } from '@/utils/csvExport';
 import {
   BarChart,
   Bar,
@@ -83,6 +84,17 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
+      {/* Export Button */}
+      <div className="flex justify-end">
+        <button
+          onClick={() => exportExpensesToCSV(expenses)}
+          disabled={expenses.length === 0}
+          className="px-6 py-3 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+        >
+          Export Data
+        </button>
+      </div>
+
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Total Spending */}
